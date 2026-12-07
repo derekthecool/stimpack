@@ -48,7 +48,10 @@ return {
     {
         'TheLeoP/powershell.nvim',
         opts = {
-            bundle_path = vim.fs.joinpath(vim.fn.stdpath('data'), 'mason', 'packages', 'powershell-editor-services'),
+            -- The default 'pwsh' is the Microsoft Store execution alias, which
+            -- jobstart() rejects with E475; hand it the real pwsh.exe instead.
+            shell = require('config.pwsh').exe() or 'pwsh',
+            bundle_path =vim.fs.joinpath(vim.fn.stdpath('data'), 'mason', 'packages', 'powershell-editor-services'),
             settings = {
                 powershell = {
                     ScriptAnalysis = {

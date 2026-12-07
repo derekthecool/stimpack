@@ -1,6 +1,9 @@
 return {
     {
         'nvim-neotest/neotest',
+        -- Fork at ~/neovim/neotest; branch test/watch-windows merges upstream PRs
+        -- #638 + #613 (watch fixes). Drop once merged.
+        dev = true,
         dependencies = {
             {
                 'derekthecool/neotest-pester',
@@ -9,12 +12,10 @@ return {
             },
             'nvim-neotest/nvim-nio',
             'nvim-lua/plenary.nvim',
-            'antoinemadec/FixCursorHold.nvim',
             'nvim-treesitter/nvim-treesitter',
 
             'nvim-neotest/neotest-plenary',
             'nvim-neotest/neotest-python',
-            'vim-test/vim-test',
             'nsidorenco/neotest-vstest',
             'sidlatau/neotest-dart',
         },
@@ -28,17 +29,20 @@ return {
                     ---@type neotest-pester.Config
                     {
                         pwsh_path = require('config.pwsh').exe() or 'pwsh',
+                        -- Lua patterns: matching Describe/It names are hidden and excluded from runs
+                        exclude_test_patterns = { 'þ' },
                         ---@type PesterConfiguration
                         pester_configuration = {
                             Output = { Verbosity = 'Detailed' },
-                            ---@type PesterConfiguration.Filter
-                            Filter = {
-                                FullName = { '.*þ.*' },
-                            },
                         },
                     },
             },
-            log_level = vim.log.levels.TRACE,
+            watch = {
+                symbol_queries = {
+                    -- No built-in PowerShell query in neotest; maybe PR it (branch feat/watch-powershell-query)
+                    powershell = [[ (command (command_name) @symbol) ]],
+                },
+            },
         },
     },
     { 'nvim-mini/mini.test', version = '*', opts = {} },
